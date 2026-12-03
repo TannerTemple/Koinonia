@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { Platform, Switch, Text, useWindowDimensions, View } from "react-native";
 import { BUFFER_OPTIONS, MIN_BLOCK_OPTIONS, type AvailabilityPrefs, type AvailabilitySettings, type AvailabilitySettingsUpdate, type TimeWindow } from "@koinonia/shared";
 import { Body, Chip, ChipRow, Disclosure, FormError, Label } from "@/components/ui";
 import { TimeRangeSlider } from "@/components/range-slider";
 import { api } from "@/lib/api";
+import { replyRemindersOn, setReplyReminders } from "@/lib/notifications";
 import { space, useTheme } from "@/lib/theme";
 
 export const useAvailability = () => useQuery({ queryKey: ["availability"], queryFn: api.availability.get });
@@ -109,8 +110,33 @@ export function AvailabilitySetup({ settings, calendars }: { settings: Availabil
         </ChipRow>
         <Body muted style={{ fontSize: 13, marginTop: space.xs }}>Times you offer someone aren&rsquo;t offered to anyone else until they answer or this runs out.</Body>
       </View>
+      <ReplyReminderToggle />
       {calendars}
       <FormError error={save.error} />
+    </View>
+  );
+}
+
+/** Opt-in, kept on this phone: one generic "Any replies?" a day after an offer. */
+function ReplyReminderToggle() {
+  const { c } = useTheme();
+  const qc = useQueryClient();
+  const on = useQuery({ queryKey: ["replyReminder"], queryFn: replyRemindersOn, enabled: Platform.OS !== "web" });
+  if (Platform.OS === "web" || on.data === undefined) return null;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, fontWeight: "700", color: c.text }}>Remind me to check for replies</Text>
+        <Body muted style={{ fontSize: 13 }}>A day after you offer times. It never names anyone or shows times.</Body>
+      </View>
+      <Switch
+        accessibilityLabel="Remind me to check for replies"
+        value={on.data}
+        onValueChange={async (v) => {
+          await setReplyReminders(v);
+          qc.setQueryData(["replyReminder"], v);
+        }}
+      />
     </View>
   );
 }

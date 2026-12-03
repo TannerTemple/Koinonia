@@ -146,6 +146,12 @@ describe("deleting my account", () => {
     await other.call("POST", "/contacts", { name: "Export Tester", linkedUserId: api.userId });
     await other.call("POST", "/intentions", { title: "Their prayer" });
 
+    await api.call("PUT", "/me/availability", { setupDone: true });
+    const offer = (await api.call("POST", `/contacts/${mom}/offers`, { slots: [{ start: "2026-11-13T18:00:00Z", end: "2026-11-13T19:00:00Z" }] })).body;
+    await api.call("POST", `/contacts/${mom}/offers`, { slots: [{ start: "2026-11-14T18:00:00Z", end: "2026-11-14T19:00:00Z" }] });
+    await prisma.offer.update({ where: { id: offer.id }, data: { status: "OPEN" } });
+    await api.call("POST", `/offers/${offer.id}/confirm`, { start: "2026-11-13T18:00:00Z", end: "2026-11-13T19:00:00Z" });
+
     const counts = async () => ({
       users: await prisma.user.count(),
       sessions: await prisma.session.count({ where: { userId: api.userId } }),
@@ -158,6 +164,10 @@ describe("deleting my account", () => {
       devices: await prisma.pushDevice.count({ where: { userId: api.userId } }),
       authTokens: await prisma.authToken.count({ where: { userId: api.userId } }),
       throttles: await prisma.loginThrottle.count({ where: { email: "export@example.com" } }),
+      availability: await prisma.availabilitySettings.count({ where: { userId: api.userId } }),
+      offers: await prisma.offer.count({ where: { userId: api.userId } }),
+      offerSlots: await prisma.offerSlot.count({ where: { offer: { userId: api.userId } } }),
+      meetups: await prisma.meetup.count({ where: { userId: api.userId } }),
     });
     const before = await counts();
     // The test only means something if there was a row of every kind to delete.
@@ -165,7 +175,7 @@ describe("deleting my account", () => {
 
     expect((await api.call("DELETE", "/me", { password: "correct horse battery" })).status).toBe(204);
 
-    expect(await counts()).toEqual({ users: 1, sessions: 0, contacts: 0, interactions: 0, notes: 0, intentions: 0, prayerLogs: 0, dailyIntentions: 0, devices: 0, authTokens: 0, throttles: 0 });
+    expect(await counts()).toEqual({ users: 1, sessions: 0, contacts: 0, interactions: 0, notes: 0, intentions: 0, prayerLogs: 0, dailyIntentions: 0, devices: 0, authTokens: 0, throttles: 0, availability: 0, offers: 0, offerSlots: 0, meetups: 0 });
     expect(await prisma.note.count({ where: { contactId: mom } })).toBe(0);
 
     // The other account is intact; its link to the deleted member is simply cleared.

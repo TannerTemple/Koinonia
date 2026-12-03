@@ -15,7 +15,7 @@ Design: [docs/AVAILABILITY.md](docs/AVAILABILITY.md). Product decisions: [docs/A
 | 0. Design doc | Done |
 | 1. Engine and settings | Done: `computeFreeBlocks` in `packages/shared/src/availability.ts` (36 tests), `GET/PUT /v1/me/availability` (new migration `availability_settings`), Settings > Calendar & availability on web and phone |
 | 2. iPhone calendar and message screen | Done: "Find a time" on a person with a phone opens "Text Sam" with Possible times, activity chips, the latest note and Send in Messages; setup sheet; Today nudge. **Reading the calendar needs a development or TestFlight build** (`expo-calendar` is a native module; Expo Go and web show a plain message). Phone checklist: section 9 of [docs/TEST_ON_PHONE.md](docs/TEST_ON_PHONE.md). Not verified: in the browser preview, dragging the phone sliders with a mouse did not move them; tap-to-type works there, and dragging on a device is checklist item 9.2 |
-| 3. Offers, holds, confirmation | Not started |
+| 3. Offers, holds, confirmation | Done: "Sent to Sam?" on return from Messages, 48-hour holds (setting), "offered to Sam" under Possible times, "Did Sam reply?" cards on Today with Other time / Didn't work out / Ask me tomorrow, meetups written to the chosen calendar and listed on the person. API: `/offers`, `/contacts/:id/offers`, `/offers/:id/confirm, decline, snooze`, `/meetups` (new migration `offers_meetups`). Not verified: the "Sent?" prompt after returning from Messages and the calendar write need a device (checklist 9.12-9.15) |
 | 4. Calendar link (ICS) | Not started |
 | 5. Google / Microsoft (flagged off) | Not started |
 

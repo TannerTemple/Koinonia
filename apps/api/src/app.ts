@@ -15,6 +15,7 @@ import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { betaRoutes } from "./routes/beta";
 import { availabilityRoutes } from "./routes/availability";
+import { offerRoutes } from "./routes/offers";
 import { calendarRoutes } from "./routes/calendar";
 import { contactRoutes } from "./routes/contacts";
 import { exportRoutes } from "./routes/export";
@@ -292,6 +293,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await v1.register(betaRoutes);
       await v1.register(oauthRoutes);
       await v1.register(availabilityRoutes);
+      await v1.register(offerRoutes);
     },
     { prefix: "/v1" },
   );

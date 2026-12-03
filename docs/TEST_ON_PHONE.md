@@ -127,6 +127,10 @@ Before you start, put three things in the iPhone Calendar app for tomorrow: a ti
 - [ ] 9.8 Pick 3 times: a fourth can't be picked. Pick **Coffee**: the message reads like "Hi Sam! I'm free Thu 6-8pm, ... want to grab coffee?". Edit it, then tap a time: your edit stays and "Rewrite with my picks" appears.
 - [ ] 9.9 **Send in Messages** opens Messages to that number with the text filled in.
 - [ ] 9.10 iPhone Settings, Privacy, Calendars: turn the app off. The section says how to allow it again and the rest of the screen still works.
+- [ ] 9.12 Pick two times, **Send in Messages**, come back without sending: "Sent to Sam?" appears. Tap **No**: nothing changes on Today.
+- [ ] 9.13 Send again, come back, tap **Yes**: Today shows "Did Sam reply?" with the two times. On another person's **Find a time**, those times are gone and listed as "offered to Sam".
+- [ ] 9.14 Tap one of the times on the card: "See you then ... It's in your calendar." The event is in your main calendar (not a Koinonia calendar), Sam's page lists it under Meetups, and that time is no longer offered to anyone.
+- [ ] 9.15 Turn on "Remind me to check for replies", send an offer, and set the phone clock a day ahead: "Any replies?" arrives with no name or time.
 - [ ] 9.11 Today shows "Show when you're free to meet" once, until set up or dismissed.
 
 ## If something fails

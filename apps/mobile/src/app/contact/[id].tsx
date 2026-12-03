@@ -18,6 +18,7 @@ import { BRAND,
   type Note,
 } from "@koinonia/shared";
 import { DueBadge, IntentionRow } from "@/components/domain";
+import { PersonMeetups } from "@/components/person-meetups";
 import { Avatar, Badge, Body, Button, Card, ErrorState, IconButton, Loading, Rows, Screen, SectionTitle, Title, type IconName, TextAction } from "@/components/ui";
 import { api } from "@/lib/api";
 import { showDialog } from "@/lib/dialog";
@@ -207,6 +208,8 @@ export default function ContactScreen() {
           </View>
         ) : null}
       </View>
+
+      <PersonMeetups contactId={id} firstName={first ?? contact.name} />
 
       <View>
         <SectionTitle count={contact.notes.length} action={<Button small variant="ghost" icon="add" label="Add note" onPress={() => router.push(`/note?contactId=${id}`)} />}>

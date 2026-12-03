@@ -10,6 +10,7 @@ import { useUser } from "@/lib/auth";
 import { useAction, useHome, useRefresh } from "@/lib/hooks";
 import { ReminderPrompt } from "@/components/reminders";
 import { AvailabilityNudge } from "@/components/availability-nudge";
+import { OfferCards } from "@/components/offer-cards";
 import { kv } from "@/lib/storage";
 import { serif, space, useTheme } from "@/lib/theme";
 import { welcomedKey } from "../welcome";
@@ -233,6 +234,7 @@ export default function TodayScreen() {
       <GettingStartedCard home={home} />
       <ReminderPrompt people={home.stats.contacts} />
       <AvailabilityNudge hasPeople={home.stats.contacts > 0} />
+      <OfferCards />
 
       {/* ---- 1. Reach out ------------------------------------------------ */}
       {hasPeople ? (

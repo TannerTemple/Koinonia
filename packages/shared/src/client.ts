@@ -1,4 +1,4 @@
-import type { AvailabilitySettings, AvailabilitySettingsUpdate } from "./availability";
+import type { AvailabilitySettings, AvailabilitySettingsUpdate, ConfirmOfferInput, CreateOfferInput, MeetupView, OfferView } from "./availability";
 import type {
   AdminBetaSignup,
   AdminFeedback,
@@ -180,6 +180,20 @@ export function createApiClient(options: ApiClientOptions) {
     availability: {
       get: () => get<AvailabilitySettings>("/me/availability"),
       update: (input: AvailabilitySettingsUpdate) => put<AvailabilitySettings>("/me/availability", input),
+    },
+    offers: {
+      /** Open offers (held times), newest first. Expired ones are never returned. */
+      list: () => get<OfferView[]>("/offers"),
+      /** Only after the person said yes, they sent it. */
+      create: (contactId: string, input: CreateOfferInput) => post<OfferView>(`/contacts/${contactId}/offers`, input),
+      confirm: (id: string, input: ConfirmOfferInput) => post<MeetupView>(`/offers/${id}/confirm`, input),
+      decline: (id: string) => post<OfferView>(`/offers/${id}/decline`),
+      snooze: (id: string) => post<OfferView>(`/offers/${id}/snooze`),
+    },
+    meetups: {
+      /** Upcoming meetups, or every meetup with one person. */
+      list: (params: { contactId?: string } = {}) => get<MeetupView[]>(`/meetups${params.contactId ? `?contactId=${encodeURIComponent(params.contactId)}` : ""}`),
+      delete: (id: string) => del(`/meetups/${id}`),
     },
     home: () => get<Home>("/home"),
     weeklyReview: () => get<WeeklyReview>("/review/weekly"),

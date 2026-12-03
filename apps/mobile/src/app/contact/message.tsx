@@ -1,13 +1,17 @@
 import * as Clipboard from "expo-clipboard";
-import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Linking, Platform, Share, Text, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { AppState, Linking, Platform, Share, Text, View } from "react-native";
 import { ACTIVITIES, buildAvailabilityMessage, formatBlock, smsLink, type ActivityKey, type FreeBlock } from "@koinonia/shared";
 import { useAvailability } from "@/components/availability-setup";
 import { PossibleTimesSection } from "@/components/possible-times";
 import { Body, Button, Card, Chip, ChipRow, ErrorState, Field, Label, Loading, Screen, TextAction, Title } from "@/components/ui";
 import { showDialog } from "@/lib/dialog";
+import { api } from "@/lib/api";
 import { useContact } from "@/lib/hooks";
+import { planReplyCheck } from "@/lib/notifications";
+import { useServerBusy } from "@/lib/offers";
 import { deviceTimeZone, usePossibleTimes } from "@/lib/possible-times";
 import { space, useTheme } from "@/lib/theme";
 
@@ -20,11 +24,26 @@ export default function MessageScreen() {
   const { c } = useTheme();
   const { data: contact, error, isPending, refetch } = useContact(id);
   const settings = useAvailability();
-  const times = usePossibleTimes();
+  const server = useServerBusy(id, !!settings.data?.setupDone);
+  const times = usePossibleTimes(server.alsoBusy);
+  const qc = useQueryClient();
+  // Opening Messages proves nothing was sent: ask when they come back.
+  const awaiting = useRef(false);
+  const askRef = useRef<() => void>(() => undefined);
   const [selected, setSelected] = useState<FreeBlock[]>([]);
   const [activity, setActivity] = useState<ActivityKey | null>(null);
   const [withName, setWithName] = useState(true);
   const [text, setText] = useState<string | null>(null); // null = still the generated sentence
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && awaiting.current) {
+        awaiting.current = false;
+        askRef.current();
+      }
+    });
+    return () => sub.remove();
+  }, []);
 
   if (isPending) return <Loading />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -41,18 +60,36 @@ export default function MessageScreen() {
   const toggle = (b: FreeBlock) =>
     setSelected((cur) => (cur.some((s) => s.start === b.start) ? cur.filter((s) => s.start !== b.start) : cur.length >= max ? cur : [...cur, b]));
 
+  const markSent = async () => {
+    await api.contacts.reachOut(contact.id, { channel: "TEXT" });
+    if (sorted.length) {
+      await api.offers.create(contact.id, { slots: sorted.map((b) => ({ start: new Date(b.start).toISOString(), end: new Date(b.end).toISOString() })), activity });
+      await planReplyCheck(new Date(Date.now() + 24 * 3_600_000)).catch(() => undefined);
+    }
+    await qc.invalidateQueries();
+    router.back();
+  };
+  askRef.current = () =>
+    showDialog(`Sent to ${first}?`, sorted.length ? `If yes, the times you offered are held for ${first} for a while.` : undefined, [
+      { text: "No", style: "cancel" },
+      { text: "Yes", onPress: () => void markSent().catch((e: unknown) => showDialog("Couldn't save that", e instanceof Error ? e.message : undefined)) },
+    ]);
+
   const send = async () => {
     if (!contact.phone) return;
     const link = smsLink(contact.phone, body, Platform.OS === "ios" ? "ios" : Platform.OS === "android" ? "android" : "web");
     if (Platform.OS === "web") {
       await Clipboard.setStringAsync(body).catch(() => undefined);
       showDialog("Message copied", "Paste it into your messages. If this device can text, the link opens Messages too.", [
-        { text: "Open Messages", onPress: () => void Linking.openURL(link).catch(() => undefined) },
-        { text: "Done", style: "cancel" },
+        { text: "Open Messages", onPress: () => void Linking.openURL(link).catch(() => undefined).finally(() => askRef.current()) },
+        { text: "Done", style: "cancel", onPress: () => askRef.current() },
       ]);
       return;
     }
-    await Linking.openURL(link).catch(() => Share.share({ message: body }));
+    awaiting.current = true;
+    await Linking.openURL(link).catch(async () => {
+      await Share.share({ message: body });
+    });
   };
 
   return (
@@ -62,7 +99,7 @@ export default function MessageScreen() {
         <Body muted>Offer a few times you&rsquo;re free. You can change every word before it&rsquo;s sent.</Body>
       </View>
 
-      <PossibleTimesSection times={times} selected={selected} onToggle={toggle} max={max} />
+      <PossibleTimesSection times={times} selected={selected} onToggle={toggle} max={max} heldElsewhere={server.heldElsewhere} />
 
       <View>
         <Label>What would you like to do?</Label>

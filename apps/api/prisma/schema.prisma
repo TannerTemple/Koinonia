@@ -81,6 +81,8 @@ model User {
   identities      Identity[]
   authTokens      AuthToken[]
   availability    AvailabilitySettings?
+  offers          Offer[]
+  meetups         Meetup[]
 
   @@index([phone])
 }
@@ -154,6 +156,8 @@ model Contact {
   interactions Interaction[]
   notes        Note[]
   intentions   PrayerIntention[]
+  offers       Offer[]
+  meetups      Meetup[]
 
   @@index([userId, nextDueDay])
   @@index([userId, name])
@@ -365,4 +369,59 @@ model AvailabilitySettings {
   introDismissed    Boolean  @default(false)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+}
+
+enum OfferStatus {
+  OPEN
+  CONFIRMED
+  DECLINED
+  EXPIRED
+}
+
+/// Times offered to one person after the user said "yes, I sent it". While OPEN and before
+/// expiresAt, its slots are held: not offered to anyone else.
+model Offer {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  status       OfferStatus @default(OPEN)
+  activity     String?
+  expiresAt    DateTime
+  snoozedUntil DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime    @default(now())
+  slots        OfferSlot[]
+  meetup       Meetup?
+
+  @@index([userId, status, expiresAt])
+}
+
+model OfferSlot {
+  id      String   @id @default(cuid())
+  offerId String
+  offer   Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  start   DateTime
+  end     DateTime
+
+  @@index([offerId])
+}
+
+/// A confirmed meetup. Always busy, whichever calendar it was written to.
+model Meetup {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  offerId   String?  @unique
+  offer     Offer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  start     DateTime
+  end       DateTime
+  activity  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, start])
+  @@index([contactId])
 }

@@ -22,6 +22,7 @@ export const usePhonePermission = () =>
  * (never persisted); `alsoBusy` adds held offers and confirmed meetups from the server.
  */
 export function usePossibleTimes(alsoBusy: { start: number; end: number }[] = []): PossibleTimes {
+  // Held offers and meetups come from the server; calendar content never goes there.
   const settings = useAvailability();
   const support = calendarSupport();
   const permission = usePhonePermission();

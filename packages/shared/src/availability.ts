@@ -374,3 +374,71 @@ export function readPrefs(stored: unknown): AvailabilityPrefs {
   const parsed = availabilityPrefsSchema.safeParse(stored);
   return parsed.success ? parsed.data : DEFAULT_AVAILABILITY;
 }
+
+// ---------- offers and meetups: API contract ----------
+
+const instant = z.iso.datetime({ offset: true });
+export const slotSchema = z.object({ start: instant, end: instant }).strict();
+const activityKey = z.enum(["coffee", "meal", "hang", "catchup"]);
+
+export const createOfferSchema = z
+  .object({ slots: z.array(slotSchema).min(1).max(3), activity: activityKey.nullish() })
+  .strict();
+export type CreateOfferInput = z.infer<typeof createOfferSchema>;
+
+/** Confirm one of the offered times, or "Other time": any time the person enters. */
+export const confirmOfferSchema = slotSchema;
+export type ConfirmOfferInput = z.infer<typeof confirmOfferSchema>;
+
+export interface OfferView {
+  id: string;
+  contactId: string;
+  contactName: string;
+  status: OfferStatus;
+  activity: ActivityKey | null;
+  expiresAt: string;
+  snoozedUntil: string | null;
+  createdAt: string;
+  slots: { start: string; end: string }[];
+}
+
+export interface MeetupView {
+  id: string;
+  contactId: string;
+  contactName: string;
+  start: string;
+  end: string;
+  activity: ActivityKey | null;
+  offerId: string | null;
+}
+
+/** "Coffee with Sam", "Meet Sam": the title written to the person's own calendar. */
+export function meetupTitle(activity: ActivityKey | null | undefined, firstName: string): string {
+  switch (activity) {
+    case "coffee":
+      return `Coffee with ${firstName}`;
+    case "meal":
+      return `Meal with ${firstName}`;
+    case "hang":
+      return `Hang out with ${firstName}`;
+    case "catchup":
+      return `Catch-up with ${firstName}`;
+    default:
+      return `Meet ${firstName}`;
+  }
+}
+
+/** Upcoming meetups and held offers, as intervals the engine treats as busy. */
+export function busyFromServer(
+  offers: OfferView[],
+  meetups: MeetupView[],
+  now: number,
+  exceptContactId?: string,
+): { alsoBusy: { start: number; end: number }[]; heldElsewhere: { start: number; end: number; name: string }[] } {
+  const held = offers
+    .filter((o) => effectiveOfferStatus({ status: o.status, expiresAt: Date.parse(o.expiresAt) }, now) === "OPEN" && o.contactId !== exceptContactId)
+    .flatMap((o) => o.slots.map((s) => ({ start: Date.parse(s.start), end: Date.parse(s.end), name: o.contactName.split(" ")[0] ?? o.contactName })))
+    .filter((s) => s.end > now);
+  const meet = meetups.map((m) => ({ start: Date.parse(m.start), end: Date.parse(m.end) })).filter((m) => m.end > now);
+  return { alsoBusy: [...held.map(({ start, end }) => ({ start, end })), ...meet], heldElsewhere: held };
+}

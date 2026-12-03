@@ -159,3 +159,11 @@ One line each: the decision and why. Newest at the bottom.
 153. **"Hi Sam!" is a chip that starts on**, so the name is inserted automatically but can be removed.
 154. **The latest note is the most recently written one**, shown above the draft as a reminder only.
 155. **In the browser preview of the phone app, Send copies the message and offers an `sms:` link** (the web app proper gets its composer, with the calendar link, in phase 4).
+156. **Offers, slots and meetups are stored on the server** (`Offer`, `OfferSlot`, `Meetup`, new migration `offers_meetups`) so holds and meetups count as busy on every device. They hold only the times the person chose to offer and the activity key, never calendar content.
+157. **An offer's status is computed on read: OPEN past `expiresAt` is EXPIRED** (no background job). Holds are released the moment the window passes, and nothing needs a scheduler.
+158. **A new offer to the same person replaces the open one** (one card per person, as the decisions ask).
+159. **"Sent to Sam? Yes" logs a reach-out by text and, only if times were picked, creates the offer.** "No" creates nothing and keeps the screen as it was. On the phone the question appears when the app becomes active again after Messages; in the browser preview, right after the copy dialog.
+160. **"Other time" accepts any future time up to 60 days ahead and at most a day long**; offered times must be within 15 days (the 14-day look-ahead plus a day of slack for time zones).
+161. **Snooze ("Ask me tomorrow") hides the card for 24 hours without extending the hold.**
+162. **The reply reminder is opt-in per phone, one notification a day after an offer, worded "Any replies?" with no name or time**, and is re-planned inside the existing reminder sync (which clears all scheduled notifications first).
+163. **A confirmed meetup is saved in the app first and then written to the chosen phone calendar**; if the calendar write fails it still counts as busy and is in the person's history. Cancelling a meetup in the app does not delete the calendar event (the app keeps no link to it); the dialog says to remove it from the calendar app too.
