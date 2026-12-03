@@ -113,6 +113,22 @@ you have at least one person, and **Not now** on that card should make it go awa
       to Files" or Mail receives the text.
 - [ ] 8.4 Profile → **Privacy Policy** opens the web page in Safari.
 
+## 9. Calendar: "Possible times" (needs a development or TestFlight build, not Expo Go)
+
+Before you start, put three things in the iPhone Calendar app for tomorrow: a timed event 6-7pm, an all-day event called "Exam", and one event marked **Show As: Free**.
+
+- [ ] 9.1 Open a person with a phone number, then **Find a time**. A card "Show when I'm free" appears. Tap **X**: it goes away and does not come back on any person.
+- [ ] 9.2 Profile, **Calendar & availability**, **Show when I'm free**. Drag the Weekdays handles: they move in 30-minute steps and the times update. Tap the times, type "6pm" and "10pm", **Set**.
+- [ ] 9.3 With VoiceOver on, swipe up/down on a slider handle: it moves 30 minutes and reads the time.
+- [ ] 9.4 Under "Your calendar", tap **Use my calendar**. The explanation shows first, then the iOS prompt with the app's wording. Allow.
+- [ ] 9.5 Holidays, Birthdays and any "Koinonia" calendar are switched off; the others are on.
+- [ ] 9.6 Back on **Find a time**: tomorrow offers nothing between 5:45pm and 7:15pm (the event plus 15-minute gaps), the day has the line "All day: Exam", and the "free" event blocks nothing.
+- [ ] 9.7 "Checked just now, double-check your calendar" shows. Add an event in Calendar, come back, tap **Refresh**: it is taken into account.
+- [ ] 9.8 Pick 3 times: a fourth can't be picked. Pick **Coffee**: the message reads like "Hi Sam! I'm free Thu 6-8pm, ... want to grab coffee?". Edit it, then tap a time: your edit stays and "Rewrite with my picks" appears.
+- [ ] 9.9 **Send in Messages** opens Messages to that number with the text filled in.
+- [ ] 9.10 iPhone Settings, Privacy, Calendars: turn the app off. The section says how to allow it again and the rest of the screen still works.
+- [ ] 9.11 Today shows "Show when you're free to meet" once, until set up or dismissed.
+
 ## If something fails
 
 | What you see | Most likely cause |
@@ -125,3 +141,5 @@ you have at least one person, and **Not now** on that card should make it go awa
 | Signed out after a restart (5.2) | Report it: the Keychain is not keeping the session. |
 | Sign-in fails with "Can't reach Koinonia" | The API address in `apps/mobile/eas.json` is wrong or not `https://`. |
 | Keyboard covers the field (1.2, 6.1) | Report which screen. |
+| "Reading your calendar needs the full app" (9.x) | You are in Expo Go. Use a development or TestFlight build. |
+| No times at all (9.6) | Every calendar is switched off, or the windows are outside your free time. |

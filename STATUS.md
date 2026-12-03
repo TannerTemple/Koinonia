@@ -14,12 +14,12 @@ Design: [docs/AVAILABILITY.md](docs/AVAILABILITY.md). Product decisions: [docs/A
 | --- | --- |
 | 0. Design doc | Done |
 | 1. Engine and settings | Done: `computeFreeBlocks` in `packages/shared/src/availability.ts` (36 tests), `GET/PUT /v1/me/availability` (new migration `availability_settings`), Settings > Calendar & availability on web and phone |
-| 2. iPhone calendar and message screen | Not started |
+| 2. iPhone calendar and message screen | Done: "Find a time" on a person with a phone opens "Text Sam" with Possible times, activity chips, the latest note and Send in Messages; setup sheet; Today nudge. **Reading the calendar needs a development or TestFlight build** (`expo-calendar` is a native module; Expo Go and web show a plain message). Phone checklist: section 9 of [docs/TEST_ON_PHONE.md](docs/TEST_ON_PHONE.md). Not verified: in the browser preview, dragging the phone sliders with a mouse did not move them; tap-to-type works there, and dragging on a device is checklist item 9.2 |
 | 3. Offers, holds, confirmation | Not started |
 | 4. Calendar link (ICS) | Not started |
 | 5. Google / Microsoft (flagged off) | Not started |
 
-After pulling this branch: `pnpm install` and `pnpm db:migrate` (new migrations).
+After pulling this branch: `pnpm install` and `pnpm db:migrate` (new migrations). The phone app gained `expo-calendar`, so a new development build is needed to read the calendar.
 
 ## After `git pull`, run exactly this
 

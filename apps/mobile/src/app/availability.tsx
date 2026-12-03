@@ -17,7 +17,7 @@ export default function AvailabilityScreen() {
         <Body muted>When you text someone, see times you&rsquo;re free and offer them in one tap.</Body>
       </View>
       {!data.setupDone ? (
-        <Card style={{ gap: space.md }}>
+        <Card style={{ padding: space.lg, gap: space.md }}>
           <Body>Weekdays 5-9pm, weekends 10am-8pm, a 15-minute gap around events. You can change any of it below.</Body>
           <Button icon="checkmark" label="Show when I'm free" loading={save.isPending} onPress={() => save.mutate({ setupDone: true })} />
         </Card>

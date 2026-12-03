@@ -153,3 +153,9 @@ One line each: the decision and why. Newest at the bottom.
 147. **Free blocks start and end on 30-minute boundaries and never before the next half hour from now**, so chips read "Thu 6-8pm", never "6:07pm". The minimum length is checked after buffers and rounding.
 148. **The list shows the 6 longest blocks, then "Show more"** (in steps of 6), grouped by day in time order.
 149. **Events marked "free" in the calendar (EventKit availability free, ICS TRANSP:TRANSPARENT) do not block**; tentative ones do. AVAILABILITY_DECISIONS.md is silent on "free" events; a user who marked something free has said they are free.
+150. **The iPhone reader uses expo-calendar's function API (`expo-calendar/legacy`)**, not its newer object API: the newer one is stubbed in Expo Go and the function API has years of field use. Only calendar id, start, end, all-day, availability, status and (all-day only) the title are copied out of each event, in one place (`lib/phone-calendar.ts` then `toBusy`), with a test that a timed event's title does not survive.
+151. **Expo Go shows "needs the full app" instead of trying to read the calendar**, as AVAILABILITY_DECISIONS.md says the iPhone calendar needs a development build; the permission text in Expo Go would be Expo's, not the app's.
+152. **The message draft is generated from the picks until the person edits it; after that, taps change the picks but not their words, and "Rewrite with my picks" puts the generated sentence back.** Overwriting someone's typing would lose it; never updating would make the chips feel broken.
+153. **"Hi Sam!" is a chip that starts on**, so the name is inserted automatically but can be removed.
+154. **The latest note is the most recently written one**, shown above the draft as a reminder only.
+155. **In the browser preview of the phone app, Send copies the message and offers an `sms:` link** (the web app proper gets its composer, with the calendar link, in phase 4).

@@ -196,6 +196,7 @@ export default function ContactScreen() {
         ) : (
           <Button variant="secondary" icon="call-outline" label="Add their phone or email" onPress={() => router.push(`/contact/form?id=${id}`)} />
         )}
+        {contact.phone ? <Button variant="secondary" icon="calendar-outline" label="Find a time" onPress={() => router.push(`/contact/message?id=${id}`)} /> : null}
         <Button icon="checkmark" label="I reached out" onPress={() => router.push(`/contact/reach-out?id=${id}`)} />
         {snoozed ? (
           <Button variant="secondary" label="Unsnooze" loading={snooze.isPending} onPress={() => snooze.mutate({ clear: true })} />
