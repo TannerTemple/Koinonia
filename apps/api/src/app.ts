@@ -17,6 +17,7 @@ import { betaRoutes } from "./routes/beta";
 import { availabilityRoutes } from "./routes/availability";
 import { offerRoutes } from "./routes/offers";
 import { calendarLinkRoutes } from "./routes/calendar-link";
+import { calendarOauthRoutes } from "./routes/calendar-oauth";
 import { safeFetchText, type SafeFetch } from "./lib/safe-fetch";
 import { calendarRoutes } from "./routes/calendar";
 import { contactRoutes } from "./routes/contacts";
@@ -299,6 +300,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await v1.register(availabilityRoutes);
       await v1.register(offerRoutes);
       await v1.register(calendarLinkRoutes);
+      await v1.register(calendarOauthRoutes);
     },
     { prefix: "/v1" },
   );

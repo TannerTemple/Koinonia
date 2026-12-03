@@ -49,6 +49,8 @@ const schema = z.object({
    * and must be pasted again). Required in production for calendar links; development uses a
    * fixed key.
    */
+  /** Reading Google / Microsoft calendars through sign-in (docs/CALENDAR_OAUTH_SETUP.md). Off by default; mocks only so far. */
+  CALENDAR_OAUTH_ENABLED: bool,
   CALENDAR_LINK_KEY: z.string().min(32, "must be at least 32 characters").optional(),
   /** Optional Domain attribute for the web session cookie, e.g. ".example.com". */
   COOKIE_DOMAIN: z.string().optional(),
