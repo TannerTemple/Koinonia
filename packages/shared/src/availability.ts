@@ -442,3 +442,22 @@ export function busyFromServer(
   const meet = meetups.map((m) => ({ start: Date.parse(m.start), end: Date.parse(m.end) })).filter((m) => m.end > now);
   return { alsoBusy: [...held.map(({ start, end }) => ({ start, end })), ...meet], heldElsewhere: held };
 }
+
+// ---------- calendar link (ICS): API contract ----------
+
+export const connectCalendarLinkSchema = z.object({ url: z.string().trim().min(10).max(2000) }).strict();
+
+export interface CalendarLinkStatus {
+  connected: boolean;
+  lastCheckedAt: string | null;
+  /** Plain words when the last check failed. */
+  lastError: string | null;
+}
+
+export interface CalendarLinkBusy {
+  /** All-day titles only when just fetched (never stored); timed events never have one. */
+  busy: BusyInterval[];
+  checkedAt: string;
+  fromCache: boolean;
+  lastError: string | null;
+}

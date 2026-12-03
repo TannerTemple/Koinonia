@@ -16,6 +16,8 @@ import { authRoutes } from "./routes/auth";
 import { betaRoutes } from "./routes/beta";
 import { availabilityRoutes } from "./routes/availability";
 import { offerRoutes } from "./routes/offers";
+import { calendarLinkRoutes } from "./routes/calendar-link";
+import { safeFetchText, type SafeFetch } from "./lib/safe-fetch";
 import { calendarRoutes } from "./routes/calendar";
 import { contactRoutes } from "./routes/contacts";
 import { exportRoutes } from "./routes/export";
@@ -99,6 +101,8 @@ export interface AppDeps {
   rateLimit?: boolean;
   /** How the API calls outside services (sign-in providers). Tests pass a fake. */
   fetch?: typeof fetch;
+  /** How calendar links are fetched (SSRF-guarded by default). Tests pass a fake. */
+  fetchCalendar?: SafeFetch;
 }
 
 export interface AuthContext {
@@ -110,7 +114,7 @@ export interface AuthContext {
 
 declare module "fastify" {
   interface FastifyInstance {
-    deps: Required<Pick<AppDeps, "prisma" | "providers" | "env" | "now">> & { fetch?: typeof fetch };
+    deps: Required<Pick<AppDeps, "prisma" | "providers" | "env" | "now">> & { fetch?: typeof fetch; fetchCalendar: SafeFetch };
     /** Work that continues after a response was sent (emails). */
     background: { track: (work: Promise<unknown>) => void; idle: () => Promise<void> };
     authenticate: (request: FastifyRequest, reply?: FastifyReply) => Promise<void>;
@@ -141,7 +145,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     // The largest legitimate body is a 500-person import (well under this).
     bodyLimit: 512 * 1024,
   });
-  app.decorate("deps", { prisma: deps.prisma, providers: deps.providers, env: deps.env, now, fetch: deps.fetch });
+  app.decorate("deps", { prisma: deps.prisma, providers: deps.providers, env: deps.env, now, fetch: deps.fetch, fetchCalendar: deps.fetchCalendar ?? safeFetchText });
   app.decorateRequest("auth", null as unknown as AuthContext);
 
   const pending = new Set<Promise<unknown>>();
@@ -294,6 +298,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await v1.register(oauthRoutes);
       await v1.register(availabilityRoutes);
       await v1.register(offerRoutes);
+      await v1.register(calendarLinkRoutes);
     },
     { prefix: "/v1" },
   );

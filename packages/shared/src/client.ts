@@ -1,4 +1,4 @@
-import type { AvailabilitySettings, AvailabilitySettingsUpdate, ConfirmOfferInput, CreateOfferInput, MeetupView, OfferView } from "./availability";
+import type { AvailabilitySettings, AvailabilitySettingsUpdate, CalendarLinkBusy, CalendarLinkStatus, ConfirmOfferInput, CreateOfferInput, MeetupView, OfferView } from "./availability";
 import type {
   AdminBetaSignup,
   AdminFeedback,
@@ -180,6 +180,14 @@ export function createApiClient(options: ApiClientOptions) {
     availability: {
       get: () => get<AvailabilitySettings>("/me/availability"),
       update: (input: AvailabilitySettingsUpdate) => put<AvailabilitySettings>("/me/availability", input),
+    },
+    calendarLink: {
+      status: () => get<CalendarLinkStatus>("/me/calendar-link"),
+      /** Saves (encrypted) and reads the link once; fails with a plain message if it can't be read. */
+      connect: (url: string) => put<CalendarLinkBusy>("/me/calendar-link", { url }),
+      busy: (refresh = false) => get<CalendarLinkBusy>(`/me/calendar-link/busy${refresh ? "?refresh=1" : ""}`),
+      /** Deletes the link and everything cached from it. */
+      remove: () => del("/me/calendar-link"),
     },
     offers: {
       /** Open offers (held times), newest first. Expired ones are never returned. */

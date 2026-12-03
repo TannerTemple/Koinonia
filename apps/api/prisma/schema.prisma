@@ -83,6 +83,7 @@ model User {
   availability    AvailabilitySettings?
   offers          Offer[]
   meetups         Meetup[]
+  calendarLink    CalendarLink?
 
   @@index([phone])
 }
@@ -424,4 +425,21 @@ model Meetup {
 
   @@index([userId, start])
   @@index([contactId])
+}
+
+/// A pasted calendar (ICS) link for "Possible times". The link is encrypted; only busy
+/// intervals are cached (no titles), and only for a short time.
+model CalendarLink {
+  userId        String    @id
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// AES-256-GCM sealed URL (lib/seal.ts); never returned after it is saved
+  urlSealed     String
+  /// [{ start, end, allDay?, startDay?, endDay?, tentative?, free? }] in epoch ms. Never titles.
+  busy          Json?
+  busyFetchedAt DateTime?
+  lastCheckedAt DateTime?
+  /// Short code of the last failure (timeout, too_large, ...), never the response
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }
