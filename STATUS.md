@@ -6,6 +6,21 @@ _Last updated: end of the eighth unattended round (Azure, beta metrics, beta kit
 >
 > **Hosting on Azure:** follow [docs/DEPLOY_AZURE.md](docs/DEPLOY_AZURE.md). (The Render/Vercel route in [docs/TONIGHT.md](docs/TONIGHT.md) still works.)
 
+## Availability ("Possible times you're free"), branch `claude/availability`
+
+Design: [docs/AVAILABILITY.md](docs/AVAILABILITY.md). Product decisions: [docs/AVAILABILITY_DECISIONS.md](docs/AVAILABILITY_DECISIONS.md). Deviations: decisions 145 onward in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+| Phase | State |
+| --- | --- |
+| 0. Design doc | Done |
+| 1. Engine and settings | Done: `computeFreeBlocks` in `packages/shared/src/availability.ts` (36 tests), `GET/PUT /v1/me/availability` (new migration `availability_settings`), Settings > Calendar & availability on web and phone |
+| 2. iPhone calendar and message screen | Not started |
+| 3. Offers, holds, confirmation | Not started |
+| 4. Calendar link (ICS) | Not started |
+| 5. Google / Microsoft (flagged off) | Not started |
+
+After pulling this branch: `pnpm install` and `pnpm db:migrate` (new migrations).
+
 ## After `git pull`, run exactly this
 
 There are **three new database migrations** this round (`usage_counts`, `beta_signups`, `sign_in_providers`) and dependency changes (Vitest 4, `expo-web-browser`, security overrides), so run `pnpm install` and `pnpm db:migrate`. Nothing new is required in `apps/api/.env`. Optional: to try "Continue with Google/Microsoft/Apple" without any accounts, add `OAUTH_MOCK=true` and `SIGNIN_PROVIDERS=google,microsoft,apple` to `apps/api/.env` and restart `pnpm dev`.

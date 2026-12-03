@@ -376,6 +376,16 @@ export default function SettingsPage() {
       </section>
 
       <section>
+        <SectionTitle>Calendar &amp; availability</SectionTitle>
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-muted">See times you&rsquo;re free when you text someone, and offer them in one tap.</p>
+          <Link href="/settings/availability" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 font-semibold text-primary">
+            Set up
+          </Link>
+        </Card>
+      </section>
+
+      <section>
         <SectionTitle>Calendar</SectionTitle>
         <Card className="p-5">
           <CalendarFeed />

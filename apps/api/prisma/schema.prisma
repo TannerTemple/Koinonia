@@ -80,6 +80,7 @@ model User {
   feedback        Feedback[]
   identities      Identity[]
   authTokens      AuthToken[]
+  availability    AvailabilitySettings?
 
   @@index([phone])
 }
@@ -348,4 +349,20 @@ model OAuthState {
   expiresAt    DateTime
 
   @@index([expiresAt])
+}
+
+/// "Possible times you're free": the windows and rules, never any calendar content.
+/// Which phone calendars count as busy stays on the phone (decision 146).
+model AvailabilitySettings {
+  userId            String   @id
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// AvailabilityPrefs from packages/shared (windows, buffer, minimum block, times per message, hold hours)
+  prefs             Json
+  /// The person finished setup at least once
+  setupDone         Boolean  @default(false)
+  /// The one-time home nudge and the reach-out intro card were dismissed
+  homeNudgeDismissed Boolean @default(false)
+  introDismissed    Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }

@@ -1,3 +1,4 @@
+import type { AvailabilitySettings, AvailabilitySettingsUpdate } from "./availability";
 import type {
   AdminBetaSignup,
   AdminFeedback,
@@ -175,6 +176,10 @@ export function createApiClient(options: ApiClientOptions) {
       exportAll: () => get<DataExport>("/me/export"),
       /** One table as CSV text, ready to save as a file. */
       exportCsv: (table: ExportTable) => request<string>("GET", `/me/export/${table}.csv`, undefined, true),
+    },
+    availability: {
+      get: () => get<AvailabilitySettings>("/me/availability"),
+      update: (input: AvailabilitySettingsUpdate) => put<AvailabilitySettings>("/me/availability", input),
     },
     home: () => get<Home>("/home"),
     weeklyReview: () => get<WeeklyReview>("/review/weekly"),
