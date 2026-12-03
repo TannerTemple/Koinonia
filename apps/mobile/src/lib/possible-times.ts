@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { computeFreeBlocks, type FreeBlocksResult } from "@koinonia/shared";
 import { useAvailability } from "@/components/availability-setup";
+import { api } from "@/lib/api";
 import { calendarSupport, loadChoices, permissionState, readBusy, type CalendarSupport, type PermissionState } from "@/lib/phone-calendar";
 
 export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -34,7 +35,17 @@ export function usePossibleTimes(alsoBusy: { start: number; end: number }[] = []
     staleTime: 5 * 60_000,
     gcTime: 10 * 60_000,
   });
+  // Without the phone calendar, a calendar link (added on the web) is used instead.
+  const phoneUsable = support === "ok" && granted;
+  const link = useQuery({ queryKey: ["calendarLink"], queryFn: api.calendarLink.status, enabled: !!settings.data?.setupDone && !phoneUsable && !permission.isPending });
+  const linkBusy = useQuery({ queryKey: ["calendarLinkBusy"], queryFn: () => api.calendarLink.busy(), enabled: !!link.data?.connected && !phoneUsable, staleTime: 5 * 60_000 });
+  const qc = useQueryClient();
   const key = JSON.stringify(alsoBusy);
+  const linkResult = useMemo(
+    () => (linkBusy.data && settings.data ? computeFreeBlocks(linkBusy.data.busy, settings.data.prefs, Date.now(), { timeZone: deviceTimeZone(), alsoBusy }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [linkBusy.data, settings.data, key],
+  );
   const result = useMemo(
     () => (busy.data && settings.data ? computeFreeBlocks(busy.data.busy, settings.data.prefs, Date.now(), { timeZone: deviceTimeZone(), alsoBusy }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,8 +54,14 @@ export function usePossibleTimes(alsoBusy: { start: number; end: number }[] = []
 
   if (settings.isPending) return { state: "loading" };
   if (!settings.data?.setupDone) return { state: "not-set-up" };
+  if (support === "ok" && permission.isPending) return { state: "loading" };
+  if (!phoneUsable && link.data?.connected) {
+    const refresh = () => void api.calendarLink.busy(true).then((b) => qc.setQueryData(["calendarLinkBusy"], b)).catch(() => linkBusy.refetch());
+    if (linkBusy.error) return { state: "error", error: linkBusy.error, refresh };
+    if (!linkBusy.data || !linkResult) return { state: "loading" };
+    return { state: "ready", result: linkResult, checkedAt: Date.parse(linkBusy.data.checkedAt), refresh, refreshing: linkBusy.isFetching };
+  }
   if (support !== "ok") return { state: "unsupported", support };
-  if (permission.isPending) return { state: "loading" };
   if (!granted) return { state: "needs-permission", permission: permission.data ?? "undetermined" };
   const refresh = () => void busy.refetch();
   if (busy.error) return { state: "error", error: busy.error, refresh };

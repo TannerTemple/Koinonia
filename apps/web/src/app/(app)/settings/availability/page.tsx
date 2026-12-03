@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AVAILABILITY_PRIVACY, AvailabilitySetup, useAvailability, useSaveAvailability } from "@/components/availability";
+import { CalendarLinkSettings } from "@/components/calendar-link";
 import { Button, Card, ErrorState, PageHeader, SectionTitle, Spinner } from "@/components/ui";
 
 /** Settings > Calendar & availability: the one full page for "Possible times". */
@@ -32,6 +33,12 @@ export default function AvailabilityPage() {
             <SectionTitle>Your times</SectionTitle>
             <Card className="p-5">
               <AvailabilitySetup settings={data} />
+            </Card>
+          </section>
+          <section>
+            <SectionTitle>Calendar link</SectionTitle>
+            <Card className="p-5">
+              <CalendarLinkSettings />
             </Card>
           </section>
           <p className="text-sm text-muted">{AVAILABILITY_PRIVACY}</p>

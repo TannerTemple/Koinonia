@@ -131,6 +131,7 @@ Before you start, put three things in the iPhone Calendar app for tomorrow: a ti
 - [ ] 9.13 Send again, come back, tap **Yes**: Today shows "Did Sam reply?" with the two times. On another person's **Find a time**, those times are gone and listed as "offered to Sam".
 - [ ] 9.14 Tap one of the times on the card: "See you then ... It's in your calendar." The event is in your main calendar (not a Koinonia calendar), Sam's page lists it under Meetups, and that time is no longer offered to anyone.
 - [ ] 9.15 Turn on "Remind me to check for replies", send an offer, and set the phone clock a day ahead: "Any replies?" arrives with no name or time.
+- [ ] 9.16 On the web, Settings, Calendar & availability: paste your real Google secret iCal address and Connect. In Expo Go on the phone, **Find a time** now shows times from that link.
 - [ ] 9.11 Today shows "Show when you're free to meet" once, until set up or dismissed.
 
 ## If something fails

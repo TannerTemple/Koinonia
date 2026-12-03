@@ -106,6 +106,33 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection id="calendar" title="Your calendar and free times">
+        <p>
+          &ldquo;Possible times you&rsquo;re free&rdquo; is optional. It only ever needs to know when you are busy or free.
+        </p>
+        <Bullets>
+          <li>
+            <strong>On iPhone</strong>, with your permission, the app reads the start and end of events, whether they are all-day, and whether they are marked busy, tentative or free. This
+            happens on your phone. Nothing from your calendar is uploaded. Which calendars count as busy, and where confirmed meetups are added, are kept on your phone only.
+          </li>
+          <li>
+            <strong>A calendar link</strong> you paste is stored encrypted and is never shown again. Our server reads it when you ask for free times and keeps only the busy times (start and
+            end) for up to 15 minutes. All-day event names (for example &ldquo;All day: Exam&rdquo;) are sent back to you on screen and are not saved.
+          </li>
+          <li>
+            <strong>Never stored, logged or sent to error reporting or analytics:</strong> event titles, descriptions, attendees and locations.
+          </li>
+          <li>
+            <strong>What we do store:</strong> your availability settings (the hours you meet, gaps, how long a time must be), the times you chose to offer someone and for how long they are
+            held, and meetups you confirm (who, when, and the activity you picked). These are in your data export and are deleted when you remove the calendar link (the link and cached busy
+            times), delete the person (their offers and meetups) or delete your account (all of it).
+          </li>
+          <li>
+            When you send a message, the app opens your own Messages app with the words filled in. The app does not send texts itself and does not see whether one was sent; it asks you.
+          </li>
+        </Bullets>
+      </LegalSection>
+
       <LegalSection id="not" title="What we do not collect">
         <Bullets>
           <li>Your location.</li>
@@ -189,7 +216,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Everything:</strong> on the web go to Settings, then &ldquo;Delete my account&rdquo;; in the iPhone app go to Profile, then &ldquo;Delete my account&rdquo;. You will be asked
             for your password (or, if you have never set one because you sign in with Google, Microsoft or Apple, to type DELETE). This permanently deletes your account and all of your people,
-            notes, reach-out history, prayer intentions, prayer history, feedback messages, linked Google/Microsoft/Apple sign-ins, sessions, push tokens and calendar link. The anonymous counts
+            notes, reach-out history, prayer intentions, prayer history, feedback messages, linked Google/Microsoft/Apple sign-ins, sessions, push tokens, calendar feed, availability settings, pasted calendar link and its cached busy times, offered times and meetups. The anonymous counts
             are not linked to you, so there is nothing of yours in them to delete.
             It cannot be undone, and we cannot restore it for you.
           </li>

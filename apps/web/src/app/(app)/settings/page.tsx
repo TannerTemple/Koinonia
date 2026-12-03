@@ -256,7 +256,7 @@ function ExportData() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">
-        Download a copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs and prayer list. The spreadsheet files open in Excel, Numbers and Google Sheets.
+        Download a copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs, prayer list, availability settings and meetups (the full JSON file). The spreadsheet files open in Excel, Numbers and Google Sheets.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button

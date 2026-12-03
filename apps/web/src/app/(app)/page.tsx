@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BRAND, dailyWord, formatDay, formatLongDay, gettingStarted, greetingFor, prayerStreakLine, reachOutSummary, relativeDay, soFarLine, weekStreakLine, type Contact, type Home, type Note } from "@koinonia/shared";
 import { ReachOutCard } from "@/components/contacts";
+import { OfferCards } from "@/components/possible-times";
 import { IntentionModal, PrayTodayCard } from "@/components/prayer";
 import { Avatar, Button, Card, ErrorState, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -214,6 +215,7 @@ export default function TodayPage() {
       <StreakStrip home={home} />
 
       <GettingStartedCard home={home} onAddPrayer={() => setAddingPrayer(true)} />
+      <OfferCards />
 
       {/* ---- 1. Reach out ------------------------------------------------ */}
       {hasPeople ? (
