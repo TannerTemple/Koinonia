@@ -6,6 +6,23 @@ _Last updated: end of the eighth unattended round (Azure, beta metrics, beta kit
 >
 > **Hosting on Azure:** follow [docs/DEPLOY_AZURE.md](docs/DEPLOY_AZURE.md). (The Render/Vercel route in [docs/TONIGHT.md](docs/TONIGHT.md) still works.)
 
+## Availability ("Possible times you're free"), branch `claude/availability`
+
+Design: [docs/AVAILABILITY.md](docs/AVAILABILITY.md). Product decisions: [docs/AVAILABILITY_DECISIONS.md](docs/AVAILABILITY_DECISIONS.md). Deviations: decisions 145 onward in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+| Phase | State |
+| --- | --- |
+| 0. Design doc | Done |
+| 1. Engine and settings | Done: `computeFreeBlocks` in `packages/shared/src/availability.ts` (36 tests), `GET/PUT /v1/me/availability` (new migration `availability_settings`), Settings > Calendar & availability on web and phone |
+| 2. iPhone calendar and message screen | Done: "Find a time" on a person with a phone opens "Text Sam" with Possible times, activity chips, the latest note and Send in Messages; setup sheet; Today nudge. **Reading the calendar needs a development or TestFlight build** (`expo-calendar` is a native module; Expo Go and web show a plain message). Phone checklist: section 9 of [docs/TEST_ON_PHONE.md](docs/TEST_ON_PHONE.md). Not verified: in the browser preview, dragging the phone sliders with a mouse did not move them; tap-to-type works there, and dragging on a device is checklist item 9.2 |
+| 3. Offers, holds, confirmation | Done: "Sent to Sam?" on return from Messages, 48-hour holds (setting), "offered to Sam" under Possible times, "Did Sam reply?" cards on Today with Other time / Didn't work out / Ask me tomorrow, meetups written to the chosen calendar and listed on the person. API: `/offers`, `/contacts/:id/offers`, `/offers/:id/confirm, decline, snooze`, `/meetups` (new migration `offers_meetups`). Not verified: the "Sent?" prompt after returning from Messages and the calendar write need a device (checklist 9.12-9.15) |
+| 4. Calendar link (ICS) | Done: web Settings, Calendar & availability, "Calendar link" (paste, Check now, last checked, Remove, steps for Google, Outlook and iCloud); the web gets "Find a time" with the same Possible times, message builder, "Sent?" and "Did Sam reply?" cards. Server: SSRF-guarded fetch, ICS parser with recurring events and time zones, link encrypted, busy times cached 15 minutes with no titles (new migration `calendar_link`). **Set `CALENDAR_LINK_KEY` on the API in production** (any random 32+ characters) or calendar links stay off. Not tried: real Google, Outlook and iCloud links (this environment cannot reach them; the parser is tested against hand-written calendars in their formats) |
+| 5. Google / Microsoft (flagged off) | Partly: adapters for Google free/busy and Microsoft calendarView with the narrowest scopes, tested against fakes, behind `CALENDAR_OAUTH_ENABLED` (off). Research and the remaining steps: [docs/CALENDAR_OAUTH_SETUP.md](docs/CALENDAR_OAUTH_SETUP.md) |
+
+**How it was tested:** 365 automated tests pass (API 258, shared 108 incl. 36 for the free-time engine, mobile 27); new ones cover the slot engine (overlaps, adjacent, all-day, tentative, free, midnight, DST, time zones, buffers, minimum, ranking), ICS parsing (recurring rules, EXDATE, moved instances, Windows zones), the SSRF blocklist and DNS check, no titles or link in the database, logs or export, holds, confirmation, meetups blocking time, account deletion of every new table, and the `sms:` link format. In a browser: web settings (keyboard slider), web Find a time to "Sent?" to "Did Ben reply?", the phone preview's settings, message screen and follow-up card. The iOS bundle builds with `expo-calendar`.
+
+After pulling this branch: `pnpm install` and `pnpm db:migrate` (four new migrations). Hosted, add `CALENDAR_LINK_KEY` to the API (any random 32+ characters) to switch on calendar links. The phone app gained `expo-calendar`, so a new development build is needed to read the calendar.
+
 ## After `git pull`, run exactly this
 
 There are **three new database migrations** this round (`usage_counts`, `beta_signups`, `sign_in_providers`) and dependency changes (Vitest 4, `expo-web-browser`, security overrides), so run `pnpm install` and `pnpm db:migrate`. Nothing new is required in `apps/api/.env`. Optional: to try "Continue with Google/Microsoft/Apple" without any accounts, add `OAUTH_MOCK=true` and `SIGNIN_PROVIDERS=google,microsoft,apple` to `apps/api/.env` and restart `pnpm dev`.

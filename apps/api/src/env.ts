@@ -43,6 +43,15 @@ const schema = z.object({
    * instead of all together. Unset = web visitors share the web server's address.
    */
   PROXY_SECRET: z.string().min(24, "must be at least 24 characters").optional(),
+  /**
+   * Encrypts the calendar links people paste ("Possible times"). Any random string of 32+
+   * characters; keep it secret and don't change it (links saved with the old one stop working
+   * and must be pasted again). Required in production for calendar links; development uses a
+   * fixed key.
+   */
+  /** Reading Google / Microsoft calendars through sign-in (docs/CALENDAR_OAUTH_SETUP.md). Off by default; mocks only so far. */
+  CALENDAR_OAUTH_ENABLED: bool,
+  CALENDAR_LINK_KEY: z.string().min(32, "must be at least 32 characters").optional(),
   /** Optional Domain attribute for the web session cookie, e.g. ".example.com". */
   COOKIE_DOMAIN: z.string().optional(),
   DIGEST_ENABLED: bool,
@@ -151,6 +160,7 @@ export function productionWarnings(env: Env): string[] {
   if (origins.some((o) => o.startsWith("http://") && !local(o))) warnings.push("CORS_ORIGINS contains an http:// origin; use https://.");
   if (local(env.WEB_URL)) warnings.push("WEB_URL points at localhost; links in emails will not work.");
   else if (env.WEB_URL.startsWith("http://")) warnings.push("WEB_URL is http://; use https:// so emailed links are private.");
+  if (!env.CALENDAR_LINK_KEY) warnings.push("CALENDAR_LINK_KEY is not set; people can't add a calendar link for \"Possible times\" until it is (any random 32+ characters).");
   if (env.TRUST_PROXY === false) warnings.push("TRUST_PROXY is off; behind a host's proxy every visitor shares one rate limit. Set TRUST_PROXY=1.");
   if (env.TRUST_PROXY === true) warnings.push("TRUST_PROXY=true trusts any forwarded address; prefer a hop count such as 1.");
   if (env.EMAIL_PROVIDER === "mock") warnings.push("EMAIL_PROVIDER=mock: no email is sent, so password reset and email confirmation reach nobody. See the Real email step in docs/DEPLOY.md.");

@@ -481,6 +481,8 @@ export interface ApiErrorBody {
 /** Everything an account holds, in plain words, as returned by "Export my data". */
 export interface DataExport {
   exportedAt: string;
+  /** "Possible times" settings and meetups. Never any calendar content or calendar link. */
+  availability?: { settings: unknown | null; meetups?: unknown[]; offers?: unknown[] };
   account: {
     name: string;
     email: string;

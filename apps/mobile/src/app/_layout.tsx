@@ -48,6 +48,9 @@ function RootStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="contact/[id]" options={{ title: "" }} />
         <Stack.Screen name="contact/form" options={{ ...modal, title: "Person" }} />
+        <Stack.Screen name="availability" options={{ title: "" }} />
+        <Stack.Screen name="contact/message" options={{ ...modal, title: "Message" }} />
+        <Stack.Screen name="offer-time" options={{ ...modal, title: "Other time" }} />
         <Stack.Screen name="contact/reach-out" options={{ ...modal, title: "I reached out" }} />
         <Stack.Screen name="contact/import" options={{ ...modal, title: "Import contacts" }} />
         <Stack.Screen name="contact/find" options={{ title: "Find people" }} />

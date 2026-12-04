@@ -1,4 +1,6 @@
 import type { FastifyInstance } from "fastify";
+import { toAvailabilitySettings } from "./availability";
+import { toMeetup, toOffer } from "./offers";
 import { BRAND, CHANNEL_LABELS, INTENTION_KIND_LABELS, type DataExport } from "@koinonia/shared";
 import { toCsv, type CsvValue } from "../lib/csv";
 import { notFound } from "../lib/errors";
@@ -16,7 +18,7 @@ export async function exportRoutes(app: FastifyInstance) {
   const limited = { preHandler: app.authenticate, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } };
 
   async function collect(userId: string): Promise<DataExport> {
-    const [user, contacts, intentions] = await Promise.all([
+    const [user, contacts, intentions, availability, offers, meetups] = await Promise.all([
       prisma.user.findUniqueOrThrow({ where: { id: userId } }),
       prisma.contact.findMany({
         where: { userId },
@@ -28,9 +30,17 @@ export async function exportRoutes(app: FastifyInstance) {
         orderBy: { createdAt: "asc" },
         include: { contact: { select: { name: true } }, logs: { orderBy: { day: "asc" }, select: { day: true } } },
       }),
+      prisma.availabilitySettings.findUnique({ where: { userId } }),
+      prisma.offer.findMany({ where: { userId }, include: { slots: { orderBy: { start: "asc" } }, contact: { select: { name: true } } }, orderBy: { createdAt: "asc" } }),
+      prisma.meetup.findMany({ where: { userId }, include: { contact: { select: { name: true } } }, orderBy: { start: "asc" } }),
     ]);
     return {
       exportedAt: now().toISOString(),
+      availability: {
+        settings: availability ? toAvailabilitySettings(availability) : null,
+        offers: offers.map((o) => toOffer(o, now())),
+        meetups: meetups.map(toMeetup),
+      },
       account: {
         name: user.name,
         email: user.email,

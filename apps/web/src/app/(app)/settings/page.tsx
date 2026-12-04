@@ -256,7 +256,7 @@ function ExportData() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">
-        Download a copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs and prayer list. The spreadsheet files open in Excel, Numbers and Google Sheets.
+        Download a copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs, prayer list, availability settings and meetups (the full JSON file). The spreadsheet files open in Excel, Numbers and Google Sheets.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -372,6 +372,16 @@ export default function SettingsPage() {
             disabled={prefs.isPending}
             onChange={(v) => updatePref({ discoverable: v })}
           />
+        </Card>
+      </section>
+
+      <section>
+        <SectionTitle>Calendar &amp; availability</SectionTitle>
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-muted">See times you&rsquo;re free when you text someone, and offer them in one tap.</p>
+          <Link href="/settings/availability" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 font-semibold text-primary">
+            Set up
+          </Link>
         </Card>
       </section>
 

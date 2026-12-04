@@ -43,6 +43,12 @@
         {
           "color": "#2B4C9B"
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "{name} reads only when you're busy or free, on your phone, to suggest times to meet. Event details are never uploaded. It also adds meetups you confirm."
+        }
       ]
     ],
     "web": {

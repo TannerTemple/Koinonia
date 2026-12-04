@@ -1,3 +1,4 @@
+import type { AvailabilitySettings, AvailabilitySettingsUpdate, CalendarLinkBusy, CalendarLinkStatus, ConfirmOfferInput, CreateOfferInput, MeetupView, OfferView } from "./availability";
 import type {
   AdminBetaSignup,
   AdminFeedback,
@@ -175,6 +176,32 @@ export function createApiClient(options: ApiClientOptions) {
       exportAll: () => get<DataExport>("/me/export"),
       /** One table as CSV text, ready to save as a file. */
       exportCsv: (table: ExportTable) => request<string>("GET", `/me/export/${table}.csv`, undefined, true),
+    },
+    availability: {
+      get: () => get<AvailabilitySettings>("/me/availability"),
+      update: (input: AvailabilitySettingsUpdate) => put<AvailabilitySettings>("/me/availability", input),
+    },
+    calendarLink: {
+      status: () => get<CalendarLinkStatus>("/me/calendar-link"),
+      /** Saves (encrypted) and reads the link once; fails with a plain message if it can't be read. */
+      connect: (url: string) => put<CalendarLinkBusy>("/me/calendar-link", { url }),
+      busy: (refresh = false) => get<CalendarLinkBusy>(`/me/calendar-link/busy${refresh ? "?refresh=1" : ""}`),
+      /** Deletes the link and everything cached from it. */
+      remove: () => del("/me/calendar-link"),
+    },
+    offers: {
+      /** Open offers (held times), newest first. Expired ones are never returned. */
+      list: () => get<OfferView[]>("/offers"),
+      /** Only after the person said yes, they sent it. */
+      create: (contactId: string, input: CreateOfferInput) => post<OfferView>(`/contacts/${contactId}/offers`, input),
+      confirm: (id: string, input: ConfirmOfferInput) => post<MeetupView>(`/offers/${id}/confirm`, input),
+      decline: (id: string) => post<OfferView>(`/offers/${id}/decline`),
+      snooze: (id: string) => post<OfferView>(`/offers/${id}/snooze`),
+    },
+    meetups: {
+      /** Upcoming meetups, or every meetup with one person. */
+      list: (params: { contactId?: string } = {}) => get<MeetupView[]>(`/meetups${params.contactId ? `?contactId=${encodeURIComponent(params.contactId)}` : ""}`),
+      delete: (id: string) => del(`/meetups/${id}`),
     },
     home: () => get<Home>("/home"),
     weeklyReview: () => get<WeeklyReview>("/review/weekly"),

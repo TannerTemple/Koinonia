@@ -151,7 +151,8 @@ export default function ProfileScreen() {
             onChange={(v) => prefs.mutate({ discoverable: v }, { onSuccess: setUser })}
           />
         </Card>
-        <Button variant="secondary" icon="calendar-outline" label="Add reach-outs to my calendar" style={{ marginTop: space.md }} onPress={() => void copyCalendar()} />
+        <Button variant="secondary" icon="time-outline" label="Calendar & availability" style={{ marginTop: space.md }} onPress={() => router.push("/availability")} />
+        <Button variant="secondary" icon="calendar-outline" label="Add reach-outs to my calendar" onPress={() => void copyCalendar()} />
       </View>
 
       <View style={{ gap: space.md }}>

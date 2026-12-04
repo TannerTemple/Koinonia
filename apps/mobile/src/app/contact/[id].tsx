@@ -18,6 +18,7 @@ import { BRAND,
   type Note,
 } from "@koinonia/shared";
 import { DueBadge, IntentionRow } from "@/components/domain";
+import { PersonMeetups } from "@/components/person-meetups";
 import { Avatar, Badge, Body, Button, Card, ErrorState, IconButton, Loading, Rows, Screen, SectionTitle, Title, type IconName, TextAction } from "@/components/ui";
 import { api } from "@/lib/api";
 import { showDialog } from "@/lib/dialog";
@@ -196,6 +197,7 @@ export default function ContactScreen() {
         ) : (
           <Button variant="secondary" icon="call-outline" label="Add their phone or email" onPress={() => router.push(`/contact/form?id=${id}`)} />
         )}
+        {contact.phone ? <Button variant="secondary" icon="calendar-outline" label="Find a time" onPress={() => router.push(`/contact/message?id=${id}`)} /> : null}
         <Button icon="checkmark" label="I reached out" onPress={() => router.push(`/contact/reach-out?id=${id}`)} />
         {snoozed ? (
           <Button variant="secondary" label="Unsnooze" loading={snooze.isPending} onPress={() => snooze.mutate({ clear: true })} />
@@ -206,6 +208,8 @@ export default function ContactScreen() {
           </View>
         ) : null}
       </View>
+
+      <PersonMeetups contactId={id} firstName={first ?? contact.name} />
 
       <View>
         <SectionTitle count={contact.notes.length} action={<Button small variant="ghost" icon="add" label="Add note" onPress={() => router.push(`/note?contactId=${id}`)} />}>

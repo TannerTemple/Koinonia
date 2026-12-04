@@ -80,6 +80,10 @@ model User {
   feedback        Feedback[]
   identities      Identity[]
   authTokens      AuthToken[]
+  availability    AvailabilitySettings?
+  offers          Offer[]
+  meetups         Meetup[]
+  calendarLink    CalendarLink?
 
   @@index([phone])
 }
@@ -153,6 +157,8 @@ model Contact {
   interactions Interaction[]
   notes        Note[]
   intentions   PrayerIntention[]
+  offers       Offer[]
+  meetups      Meetup[]
 
   @@index([userId, nextDueDay])
   @@index([userId, name])
@@ -348,4 +354,92 @@ model OAuthState {
   expiresAt    DateTime
 
   @@index([expiresAt])
+}
+
+/// "Possible times you're free": the windows and rules, never any calendar content.
+/// Which phone calendars count as busy stays on the phone (decision 146).
+model AvailabilitySettings {
+  userId            String   @id
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// AvailabilityPrefs from packages/shared (windows, buffer, minimum block, times per message, hold hours)
+  prefs             Json
+  /// The person finished setup at least once
+  setupDone         Boolean  @default(false)
+  /// The one-time home nudge and the reach-out intro card were dismissed
+  homeNudgeDismissed Boolean @default(false)
+  introDismissed    Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+enum OfferStatus {
+  OPEN
+  CONFIRMED
+  DECLINED
+  EXPIRED
+}
+
+/// Times offered to one person after the user said "yes, I sent it". While OPEN and before
+/// expiresAt, its slots are held: not offered to anyone else.
+model Offer {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  status       OfferStatus @default(OPEN)
+  activity     String?
+  expiresAt    DateTime
+  snoozedUntil DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime    @default(now())
+  slots        OfferSlot[]
+  meetup       Meetup?
+
+  @@index([userId, status, expiresAt])
+}
+
+model OfferSlot {
+  id      String   @id @default(cuid())
+  offerId String
+  offer   Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  start   DateTime
+  end     DateTime
+
+  @@index([offerId])
+}
+
+/// A confirmed meetup. Always busy, whichever calendar it was written to.
+model Meetup {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  offerId   String?  @unique
+  offer     Offer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  start     DateTime
+  end       DateTime
+  activity  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, start])
+  @@index([contactId])
+}
+
+/// A pasted calendar (ICS) link for "Possible times". The link is encrypted; only busy
+/// intervals are cached (no titles), and only for a short time.
+model CalendarLink {
+  userId        String    @id
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// AES-256-GCM sealed URL (lib/seal.ts); never returned after it is saved
+  urlSealed     String
+  /// [{ start, end, allDay?, startDay?, endDay?, tentative?, free? }] in epoch ms. Never titles.
+  busy          Json?
+  busyFetchedAt DateTime?
+  lastCheckedAt DateTime?
+  /// Short code of the last failure (timeout, too_large, ...), never the response
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }

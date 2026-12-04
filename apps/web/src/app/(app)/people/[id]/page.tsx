@@ -298,6 +298,11 @@ export default function PersonPage() {
                 Add their phone or email
               </Link>
             )}
+            {contact.phone ? (
+              <Link href={`/people/${id}/message`} className="flex h-12 items-center justify-center rounded-xl border border-border bg-surface font-semibold text-primary hover:bg-primary-soft">
+                Find a time
+              </Link>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button className="flex-1" onClick={() => setLogging(true)}>
                 <Check className="size-4" aria-hidden /> I reached out

@@ -1,5 +1,6 @@
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
+import { kv } from "@/lib/storage";
 import { Platform } from "react-native";
 import type { Home } from "@koinonia/shared";
 import { api } from "./api";
@@ -94,8 +95,44 @@ async function runSync(home: Home): Promise<number> {
       /* one bad reminder must not stop the rest */
     }
   }
+  scheduled += await scheduleReplyChecks();
   await Notifications.setBadgeCountAsync(home.overdue.length + home.dueToday.length).catch(() => undefined);
   return scheduled;
+}
+
+// ---- "Any replies?" (opt-in, generic: never a name or a time) ----
+
+const REPLY_ON = "availability.replyReminder";
+const REPLY_AT = "availability.replyReminderAt";
+
+export const replyRemindersOn = async () => (await kv.get(REPLY_ON)) === "1";
+export const setReplyReminders = (on: boolean) => (on ? kv.set(REPLY_ON, "1") : Promise.all([kv.remove(REPLY_ON), kv.remove(REPLY_AT)]).then(() => undefined));
+
+/** After an offer is sent: one generic nudge a day later, if the person turned it on. */
+export async function planReplyCheck(after: Date): Promise<void> {
+  if (!supported || !(await replyRemindersOn())) return;
+  const raw = await kv.get(REPLY_AT);
+  const list = (raw ? (JSON.parse(raw) as string[]) : []).filter((d) => Date.parse(d) > Date.now());
+  list.push(after.toISOString());
+  await kv.set(REPLY_AT, JSON.stringify(list.slice(-10)));
+  await scheduleReplyChecks();
+}
+
+async function scheduleReplyChecks(): Promise<number> {
+  if (!supported || !(await replyRemindersOn()) || !(await remindersAllowed())) return 0;
+  const raw = await kv.get(REPLY_AT).catch(() => null);
+  const dates = (raw ? (JSON.parse(raw) as string[]) : []).map((d) => new Date(d)).filter((d) => d.getTime() > Date.now());
+  let n = 0;
+  for (const date of dates) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `reply-${date.getTime()}`,
+      content: { title: "Any replies?", body: "If someone answered about meeting up, confirm the time in the app.", data: { url: "/" } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
+    })
+      .then(() => (n += 1))
+      .catch(() => undefined);
+  }
+  return n;
 }
 
 export async function clearReminders() {

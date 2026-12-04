@@ -59,7 +59,7 @@ export default function ExportScreen() {
   return (
     <Screen>
       <Title>Your data</Title>
-      <Body muted>A copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs and prayer list. It is yours to keep.</Body>
+      <Body muted>A copy of everything you&rsquo;ve put into {BRAND.name}: your people, notes, reach-outs, prayer list, availability settings and meetups. It is yours to keep.</Body>
       <Button
         icon="download-outline"
         label="Everything (one file)"
